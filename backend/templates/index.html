@@ -3,50 +3,716 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OS Process Monitor</title>
+    <title>OS Process Monitor Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
-<div class="dashboard">
-    <h1>🖥️ OS Process Monitor</h1>
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-microchip"></i>
+                    <span>OS Monitor</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="#dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#processes">
+                            <i class="fas fa-cogs"></i>
+                            <span>Processes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#scheduler">
+                            <i class="fas fa-clock"></i>
+                            <span>Scheduler</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#gantt">
+                            <i class="fas fa-chart-gantt"></i>
+                            <span>Gantt Chart</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#deadlock">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Deadlock</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#memory">
+                            <i class="fas fa-memory"></i>
+                            <span>Memory</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
 
-    <div class="cards">
-        <div class="metric">
-            <span class="label">CPU Usage</span>
-            <span class="value"><span id="cpu">--</span> %</span>
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>System Dashboard</h1>
+                    <p class="breadcrumb">Home / Dashboard</p>
+                </div>
+                <div class="header-right">
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span>System Online</span>
+                    </div>
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD CONTENT -->
+            <div class="content">
+                <!-- SYSTEM METRICS -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">CPU Usage</span>
+                            <span class="metric-value" id="cpu">--</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="cpuProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Memory Usage</span>
+                            <span class="metric-value" id="memory">--</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="memoryProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Status</span>
+                            <span class="metric-value" id="status">--</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="status-box" id="statusBox">
+                                <span id="reason">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Deadlock Status</span>
+                            <span class="metric-value" id="deadlockStatus">--</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="status-box" id="deadlockChange">
+                                <span>Checking...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROCESS MONITORING SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <h3>🖥️ Running Applications</h3>
+                        <div class="process-controls">
+                            <input type="text" id="processSearch" placeholder="Search processes..." class="search-input">
+                            <select id="processSort" class="sort-select">
+                                <option value="cpu">Sort by CPU</option>
+                                <option value="memory">Sort by Memory</option>
+                                <option value="name">Sort by Name</option>
+                            </select>
+                            <button class="btn-secondary" onclick="refreshProcesses()">
+                                <i class="fas fa-sync"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="process-list" id="processList">
+                        <!-- Processes will be dynamically added here -->
+                    </div>
+                    
+                    <!-- Debug Info -->
+                    <div style="background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                        <h4>Debug Info</h4>
+                        <div id="debugInfo">Waiting for data...</div>
+                    </div>
+                </div>
+
+                <!-- MEMORY MANAGEMENT SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <div class="metric-header">
+                            <h3>Memory Strategy</h3>
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="metric-value">
+                            <span id="memoryStrategy">--</span>
+                        </div>
+                        <div class="metric-change">
+                            <i class="fas fa-gear"></i>
+                            <span id="fragmentationInfo">--</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card processes">
+                        <div class="metric-header">
+                            <h3>Active Processes</h3>
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="metric-value">
+                            <span id="activeProcesses">--</span>
+                        </div>
+                        <div class="metric-change">
+                            <i class="fas fa-minus"></i>
+                            <span>Running</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card scheduler">
+                        <div class="metric-header">
+                            <h3>Scheduler</h3>
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="metric-value">
+                            <span id="scheduler">--</span>
+                        </div>
+                        <div class="metric-change">
+                            <i class="fas fa-gear"></i>
+                            <span id="timeQuantum">--ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIN CONTENT ROW -->
+                <div class="content-row">
+                    <!-- PROCESS MANAGEMENT SECTION -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Process Management</h3>
+                            <button class="btn-primary" onclick="showAddProcessModal()">
+                                <i class="fas fa-plus"></i>
+                                Add Process
+                            </button>
+                        </div>
+                        
+                        <!-- Scheduler Controls -->
+                        <div class="scheduler-controls">
+                            <div class="control-group">
+                                <label>Algorithm:</label>
+                                <select id="algorithmSelect">
+                                    <option value="Round Robin">Round Robin</option>
+                                    <option value="FCFS">FCFS</option>
+                                    <option value="Priority">Priority</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label>Time Quantum:</label>
+                                <input type="number" id="timeQuantumInput" value="4" min="1" max="10">
+                                <button class="btn-secondary" onclick="changeScheduler()">Apply</button>
+                            </div>
+                        </div>
+
+                        <!-- Process Queues -->
+                        <div class="process-queues">
+                            <div class="queue-section">
+                                <h4>Running Process</h4>
+                                <div class="queue-content" id="runningQueue">
+                                    <div class="empty-state">
+                                        <i class="fas fa-pause-circle"></i>
+                                        <span>No running process</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="queue-section">
+                                <h4>Ready Queue</h4>
+                                <div class="queue-content" id="readyQueue">
+                                    <div class="empty-state">
+                                        <i class="fas fa-hourglass-half"></i>
+                                        <span>Empty queue</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PERFORMANCE METRICS SECTION -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Performance Metrics</h3>
+                            <div class="status-badge" id="statusBox">
+                                <span id="status">NORMAL</span>
+                            </div>
+                        </div>
+
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <label>Context Switches</label>
+                                <span class="metric-number" id="contextSwitches">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <label>Avg Wait Time</label>
+                                <span class="metric-number" id="avgWaitTime">0ms</span>
+                            </div>
+                            <div class="metric-item">
+                                <label>Avg Turnaround</label>
+                                <span class="metric-number" id="avgTurnaroundTime">0ms</span>
+                            </div>
+                            <div class="metric-item">
+                                <label>Completed Processes</label>
+                                <span class="metric-number" id="completedProcesses">0</span>
+                            </div>
+                        </div>
+
+                        <div class="reason-section">
+                            <h4>System Status</h4>
+                            <p id="reason">Process operating normally</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GANTT CHART SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <h3>CPU Scheduling Timeline (Gantt Chart)</h3>
+                        <button class="btn-secondary" onclick="toggleGanttView()">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                    <div class="gantt-chart" id="ganttChart">
+                        <div class="gantt-timeline">
+                            <div class="time-axis"></div>
+                            <div class="process-axis"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DEADLOCK DETECTION SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <h3>Deadlock Detection</h3>
+                        <div class="deadlock-controls">
+                            <button class="btn-primary" onclick="showResourceModal()">
+                                <i class="fas fa-plus"></i>
+                                Request Resources
+                            </button>
+                            <button class="btn-secondary" onclick="simulateDeadlock()">
+                                <i class="fas fa-bug"></i>
+                                Simulate Deadlock
+                            </button>
+                            <button class="btn-secondary" onclick="resolveDeadlock()">
+                                <i class="fas fa-wrench"></i>
+                                Resolve Deadlock
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- DEADLOCK METRICS -->
+                    <div class="deadlock-metrics">
+                        <div class="metric-item">
+                            <label>System State</label>
+                            <span class="metric-number" id="systemState">--</span>
+                        </div>
+                        <div class="metric-item">
+                            <label>Available Resources</label>
+                            <span class="metric-number" id="availableResources">--</span>
+                        </div>
+                        <div class="metric-item">
+                            <label>Active Processes</label>
+                            <span class="metric-number" id="activeDeadlockProcesses">--</span>
+                        </div>
+                        <div class="metric-item">
+                            <label>Banker's Algorithm</label>
+                            <span class="metric-number" id="bankerStatus">--</span>
+                        </div>
+                    </div>
+                    
+                    <!-- RESOURCE ALLOCATION GRAPH -->
+                    <div class="rag-visualization">
+                        <h4>Resource Allocation Graph</h4>
+                        <div class="rag-container" id="ragContainer">
+                            <!-- Graph will be dynamically generated -->
+                        </div>
+                    </div>
+                    
+                    <!-- PROCESS RESOURCE TABLE -->
+                    <div class="resource-table">
+                        <h4>Process Resource Allocation</h4>
+                        <table id="resourceTable">
+                            <thead>
+                                <tr>
+                                    <th>Process</th>
+                                    <th>Allocated</th>
+                                    <th>Need</th>
+                                    <th>Maximum</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resourceTableBody">
+                                <!-- Rows will be dynamically generated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- MEMORY MANAGEMENT SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <h3>Memory Management</h3>
+                        <div class="memory-controls">
+                            <select id="allocationStrategy">
+                                <option value="First Fit">First Fit</option>
+                                <option value="Best Fit">Best Fit</option>
+                                <option value="Worst Fit">Worst Fit</option>
+                            </select>
+                            <button class="btn-primary" onclick="showAllocateModal()">
+                                <i class="fas fa-plus"></i>
+                                Allocate Memory
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- MEMORY METRICS -->
+                    <div class="memory-metrics">
+                        <div class="metric-item">
+                            <label>Total Memory</label>
+                            <span class="metric-number" id="totalMemory">-- MB</span>
+                        </div>
+                        <div class="metric-item">
+                            <label>Used Memory</label>
+                            <span class="metric-number" id="usedMemory">-- MB</span>
+                        </div>
+                        <div class="metric-item">
+                            <label>Free Memory</label>
+                            <span class="metric-number" id="freeMemory">-- MB</span>
+                        </div>
+                        <div class="metric-item">
+                            <label>Internal Fragmentation</label>
+                            <span class="metric-number" id="internalFragmentation">-- MB</span>
+                        </div>
+                        <div class="metric-item">
+                            <label>External Fragmentation</label>
+                            <span class="metric-number" id="externalFragmentation">-- MB</span>
+                        </div>
+                    </div>
+                    
+                    <!-- MEMORY BLOCKS VISUALIZATION -->
+                    <div class="memory-visualization">
+                        <h4>Memory Blocks</h4>
+                        <div class="memory-blocks" id="memoryBlocks">
+                            <!-- Blocks will be dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+
+                
+                <!-- 🧠 AI INSIGHTS SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <h3>🧠 AI Insights & Predictions</h3>
+                        <div class="ai-controls">
+                            <div class="health-score" id="healthScore">
+                                <span class="score-label">Health Score</span>
+                                <span class="score-value" id="healthScoreValue">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AI PREDICTIONS -->
+                    <div class="ai-predictions">
+                        <div class="prediction-card">
+                            <div class="prediction-header">
+                                <i class="fas fa-chart-line"></i>
+                                <h4>CPU Prediction (5 min)</h4>
+                            </div>
+                            <div class="prediction-content">
+                                <div class="prediction-status" id="cpuPredictionStatus">--</div>
+                                <div class="prediction-value" id="cpuPredictionValue">--%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="prediction-card">
+                            <div class="prediction-header">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <h4>Anomalies Detected</h4>
+                            </div>
+                            <div class="prediction-content">
+                                <div class="anomaly-list" id="anomalyList">
+                                    <!-- Anomalies will be dynamically added -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AI SUGGESTIONS -->
+                    <div class="ai-suggestions">
+                        <div class="suggestions-header">
+                            <h4>🎯 Intelligent Suggestions</h4>
+                        </div>
+                        <div class="suggestions-list" id="aiSuggestions">
+                            <!-- Suggestions will be dynamically added -->
+                        </div>
+                    </div>
+                    
+                    <!-- AI INSIGHTS -->
+                    <div class="ai-insights">
+                        <div class="insights-header">
+                            <h4>💡 System Insights</h4>
+                        </div>
+                        <div class="insights-list" id="aiInsights">
+                            <!-- Insights will be dynamically added -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORICAL ANALYTICS SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <h3>📊 Historical Analytics</h3>
+                        <div class="analytics-controls">
+                            <select id="analyticsTimeRange">
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                            <button class="btn-secondary" onclick="exportAnalytics()">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- ANALYTICS METRICS -->
+                    <div class="analytics-metrics">
+                        <div class="analytics-metric">
+                            <div class="metric-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h4>Daily CPU Average</h4>
+                                <span class="metric-value" id="dailyCpuAvg">--%</span>
+                            </div>
+                        </div>
+                        <div class="analytics-metric">
+                            <div class="metric-icon">
+                                <i class="fas fa-memory"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h4>Peak Memory Usage</h4>
+                                <span class="metric-value" id="peakMemoryUsage">-- MB</span>
+                            </div>
+                        </div>
+                        <div class="analytics-metric">
+                            <div class="metric-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h4>Most Resource-Hungry</h4>
+                                <span class="metric-value" id="hungriestProcess">--</span>
+                            </div>
+                        </div>
+                        <div class="analytics-metric">
+                            <div class="metric-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="metric-info">
+                                <h4>Total Alerts</h4>
+                                <span class="metric-value" id="totalAlerts">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ANALYTICS CHARTS -->
+                    <div class="analytics-charts">
+                        <div class="chart-section">
+                            <h4>CPU & Memory Trends</h4>
+                            <div class="chart-container">
+                                <canvas id="analyticsChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-section">
+                            <h4>Alert Distribution</h4>
+                            <div class="chart-container">
+                                <canvas id="alertChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ACTIVITY LOG -->
+                    <div class="activity-log">
+                        <div class="log-header">
+                            <h4>📋 Activity Log</h4>
+                            <button class="btn-secondary" onclick="clearLog()">Clear Log</button>
+                        </div>
+                        <div class="log-entries" id="logEntries">
+                            <!-- Log entries will be dynamically added -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USAGE TRENDS SECTION -->
+                <div class="content-card full-width">
+                    <div class="card-header">
+                        <h3>Usage Trends</h3>
+                        <div class="time-filter">
+                            <button class="active">Last 10</button>
+                            <button>Last Hour</button>
+                            <button>Last Day</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- RESOURCE REQUEST MODAL -->
+    <div class="modal" id="resourceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Request Resources</h3>
+                <button class="close-btn" onclick="hideResourceModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Process ID</label>
+                    <input type="text" id="resourceProcessId" placeholder="e.g., P1, P2, P3">
+                </div>
+                <div class="form-group">
+                    <label>Printer (R1)</label>
+                    <input type="number" id="resourceR1" value="0" min="0" max="10">
+                </div>
+                <div class="form-group">
+                    <label>Scanner (R2)</label>
+                    <input type="number" id="resourceR2" value="0" min="0" max="5">
+                </div>
+                <div class="form-group">
+                    <label>Modem (R3)</label>
+                    <input type="number" id="resourceR3" value="0" min="0" max="7">
+                </div>
+                <div class="form-group">
+                    <label>CD Drive (R4)</label>
+                    <input type="number" id="resourceR4" value="0" min="0" max="8">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideResourceModal()">Cancel</button>
+                <button class="btn-primary" onclick="requestResources()">Request</button>
+            </div>
         </div>
+    </div>
 
-        <div class="metric">
-            <span class="label">Memory Usage</span>
-            <span class="value"><span id="memory">--</span> MB</span>
+    <!-- ALLOCATE MEMORY MODAL -->
+    <div class="modal" id="allocateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Allocate Memory</h3>
+                <button class="close-btn" onclick="hideAllocateModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Process Name</label>
+                    <input type="text" id="allocProcessName" placeholder="Enter process name">
+                </div>
+                <div class="form-group">
+                    <label>Memory Size (MB)</label>
+                    <input type="number" id="allocMemorySize" value="64" min="8" max="512">
+                </div>
+                <div class="form-group">
+                    <label>Allocation Strategy</label>
+                    <select id="allocStrategy">
+                        <option value="First Fit">First Fit</option>
+                        <option value="Best Fit">Best Fit</option>
+                        <option value="Worst Fit">Worst Fit</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideAllocateModal()">Cancel</button>
+                <button class="btn-primary" onclick="allocateMemory()">Allocate</button>
+            </div>
         </div>
     </div>
 
-    <div id="statusBox" class="status-box NORMAL">
-        <span id="status">NORMAL</span>
+    <!-- ADD PROCESS MODAL -->
+    <div class="modal" id="addProcessModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Process</h3>
+                <button class="close-btn" onclick="hideAddProcessModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Process Name</label>
+                    <input type="text" id="processName" placeholder="Enter process name">
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="processPriority">
+                        <option value="1">Priority 1 (Highest)</option>
+                        <option value="2">Priority 2</option>
+                        <option value="3" selected>Priority 3</option>
+                        <option value="4">Priority 4</option>
+                        <option value="5">Priority 5 (Lowest)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Burst Time (ms)</label>
+                    <input type="number" id="burstTime" value="10" min="5" max="50">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideAddProcessModal()">Cancel</button>
+                <button class="btn-primary" onclick="addProcess()">Add Process</button>
+            </div>
+        </div>
     </div>
 
-    <div class="reason" id="reason">
-        Process operating normally
-    </div>
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
 
-    <!-- GRAPH CARD -->
-    <div class="graph-card">
-        <h3>Usage Trend</h3>
-        <canvas id="usageChart"></canvas>
-    </div>
+    <!-- Sound Elements -->
+    <audio id="warningSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
+    <audio id="criticalSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE" type="audio/wav">
+    </audio>
 
-    <div class="footer">
-        OS Lab Mini Project • Real-time Monitoring
-    </div>
-</div>
-
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
-
-
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>

@@ -1,0 +1,436 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #020617);
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Main container */
+.dashboard {
+    background: rgba(30, 41, 59, 0.9);
+    width: 550px;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Title */
+.dashboard h1 {
+    margin: 0 0 20px 0;
+    font-size: 22px;
+    text-align: center;
+    color: #f8fafc;
+}
+
+/* Metric cards */
+.metric {
+    background: #020617;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.metric span.label {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+.metric span.value {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Status badge */
+.status-box {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.status-box.NORMAL {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.status-box.ANOMALY {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+/* Reason */
+.reason {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #cbd5f5;
+    text-align: center;
+}
+
+/* Footer */
+.footer {
+    margin-top: 15px;
+    font-size: 12px;
+    text-align: center;
+    color: #64748b;
+}
+.cards {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+/* Scheduler controls */
+.scheduler-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 8px;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.control-group label {
+    font-size: 12px;
+    color: #94a3b8;
+    min-width: 60px;
+}
+
+.control-group select,
+.control-group input {
+    padding: 4px 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 4px;
+    background: #020617;
+    color: #e5e7eb;
+    font-size: 12px;
+}
+
+.control-group button {
+    padding: 4px 12px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.control-group button:hover {
+    background: #2563eb;
+}
+
+/* Process management */
+.process-management {
+    margin: 16px 0;
+    padding: 12px;
+    background: rgba(34, 197, 94, 0.1);
+    border-radius: 8px;
+}
+
+.process-management h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: #4ade80;
+}
+
+.control-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.control-row input,
+.control-row select {
+    padding: 6px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 4px;
+    background: #020617;
+    color: #e5e7eb;
+    font-size: 12px;
+}
+
+.control-row input {
+    flex: 1;
+}
+
+.control-row button {
+    padding: 6px 12px;
+    background: #22c55e;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.control-row button:hover {
+    background: #16a34a;
+}
+
+/* Metrics row */
+.metrics-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.metrics-row .metric {
+    flex: 1;
+}
+
+/* Gantt Chart */
+.gantt-section {
+    margin-top: 20px;
+}
+
+.gantt-section h3 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    color: #f8fafc;
+    text-align: center;
+}
+
+.gantt-chart {
+    background: #020617;
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 120px;
+    overflow-x: auto;
+}
+
+.gantt-timeline {
+    position: relative;
+    min-height: 80px;
+}
+
+.time-axis {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+    display: flex;
+    font-size: 10px;
+    color: #64748b;
+}
+
+.process-axis {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.gantt-bar {
+    height: 30px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: white;
+    min-width: 20px;
+    position: relative;
+}
+
+.gantt-bar::after {
+    content: attr(data-time);
+    position: absolute;
+    bottom: -15px;
+    font-size: 9px;
+    color: #64748b;
+}
+
+.process-controls {
+    display: flex;
+    gap: 4px;
+    margin-left: 8px;
+}
+
+.kill-btn {
+    padding: 2px 6px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.kill-btn:hover {
+    background: #dc2626;
+}
+
+.priority-btn {
+    padding: 2px 6px;
+    background: #a855f7;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.priority-btn:hover {
+    background: #9333ea;
+}
+
+/* Queue section */
+.queue-section {
+    margin-top: 16px;
+}
+
+.queue-section h3 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    color: #f8fafc;
+    text-align: center;
+}
+
+.queue-card {
+    background: #020617;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.queue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(59, 130, 246, 0.1);
+    border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.queue-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #3b82f6;
+}
+
+.queue-count {
+    font-size: 12px;
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.1);
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+.queue-content {
+    padding: 8px 14px;
+    min-height: 60px;
+}
+
+.no-processes {
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+    font-style: italic;
+}
+
+.process-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    font-size: 12px;
+}
+
+.process-item:last-child {
+    border-bottom: none;
+}
+
+.process-name {
+    color: #e2e8f0;
+    font-weight: 500;
+}
+
+.process-details {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.process-state {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.state-running {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+}
+
+.state-ready {
+    background: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+}
+
+.state-waiting {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+}
+
+.state-terminated {
+    background: rgba(107, 114, 128, 0.2);
+    color: #94a3b8;
+}
+
+.process-priority {
+    background: rgba(168, 85, 247, 0.2);
+    color: #a855f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.process-time {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.graph-card {
+    margin-top: 18px;
+    background: #020617;
+    padding: 14px;
+    border-radius: 14px;
+}
+
+.graph-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    color: #94a3b8;
+    text-align: center;
+}

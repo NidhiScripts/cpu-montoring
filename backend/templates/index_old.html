@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Process Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="dashboard">
+    <h1>🖥️ OS Process Monitor</h1>
+
+    <!-- SCHEDULER INFO -->
+    <div class="scheduler-info">
+        <div class="metric">
+            <span class="label">Current Scheduler</span>
+            <span class="value" id="scheduler">--</span>
+        </div>
+        <div class="metric">
+            <span class="label">Time Quantum</span>
+            <span class="value"><span id="timeQuantum">--</span>ms</span>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="metric">
+            <span class="label">CPU Usage</span>
+            <span class="value"><span id="cpu">--</span> %</span>
+        </div>
+
+        <div class="metric">
+            <span class="label">Memory Usage</span>
+            <span class="value"><span id="memory">--</span> MB</span>
+        </div>
+    </div>
+
+    <!-- PROCESS QUEUES -->
+    <div class="queue-section">
+        <h3>🔄 Process Scheduling</h3>
+        
+        <!-- SCHEDULER CONTROLS -->
+        <div class="scheduler-controls">
+            <div class="control-group">
+                <label>Algorithm:</label>
+                <select id="algorithmSelect">
+                    <option value="Round Robin">Round Robin</option>
+                    <option value="FCFS">FCFS</option>
+                    <option value="Priority">Priority</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Time Quantum:</label>
+                <input type="number" id="timeQuantumInput" value="4" min="1" max="10">
+                <button onclick="changeScheduler()">Apply</button>
+            </div>
+        </div>
+        
+        <div class="queue-card">
+            <div class="queue-header">
+                <span class="queue-title">Running</span>
+                <span class="queue-count" id="runningCount">0</span>
+            </div>
+            <div class="queue-content" id="runningQueue">
+                <div class="no-processes">No running process</div>
+            </div>
+        </div>
+
+        <div class="queue-card">
+            <div class="queue-header">
+                <span class="queue-title">Ready Queue</span>
+                <span class="queue-count" id="readyCount">0</span>
+            </div>
+            <div class="queue-content" id="readyQueue">
+                <div class="no-processes">Empty queue</div>
+            </div>
+        </div>
+
+        <!-- PROCESS MANAGEMENT -->
+        <div class="process-management">
+            <h4>Process Management</h4>
+            <div class="control-row">
+                <input type="text" id="processName" placeholder="Process name">
+                <select id="processPriority">
+                    <option value="1">Priority 1</option>
+                    <option value="2">Priority 2</option>
+                    <option value="3">Priority 3</option>
+                    <option value="4">Priority 4</option>
+                    <option value="5">Priority 5</option>
+                </select>
+                <button onclick="addProcess()">Add Process</button>
+            </div>
+        </div>
+
+        <!-- METRICS -->
+        <div class="metrics-row">
+            <div class="metric">
+                <span class="label">Context Switches</span>
+                <span class="value" id="contextSwitches">0</span>
+            </div>
+            <div class="metric">
+                <span class="label">Avg Wait Time</span>
+                <span class="value" id="avgWaitTime">0ms</span>
+            </div>
+            <div class="metric">
+                <span class="label">Avg Turnaround</span>
+                <span class="value" id="avgTurnaroundTime">0ms</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="statusBox" class="status-box NORMAL">
+        <span id="status">NORMAL</span>
+    </div>
+
+    <div class="reason" id="reason">
+        Process operating normally
+    </div>
+
+    <!-- GANTT CHART -->
+    <div class="gantt-section">
+        <h3>📊 CPU Scheduling Timeline (Gantt Chart)</h3>
+        <div class="gantt-chart" id="ganttChart">
+            <div class="gantt-timeline">
+                <div class="time-axis"></div>
+                <div class="process-axis"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRAPH CARD -->
+    <div class="graph-card">
+        <h3>Usage Trend</h3>
+        <canvas id="usageChart"></canvas>
+    </div>
+
+    <div class="footer">
+        OS Lab Mini Project • Advanced Process Monitoring & Scheduling
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
